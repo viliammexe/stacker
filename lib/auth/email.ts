@@ -1,5 +1,7 @@
 import { Resend } from "resend";
 
+import { envVar } from "@/lib/env";
+
 /**
  * Magic-link delivery.
  *
@@ -68,9 +70,9 @@ export async function sendMagicLinkEmail({
   url,
   locale,
 }: SendMagicLinkArgs): Promise<void> {
-  const transport = process.env.MAGIC_LINK_TRANSPORT ?? "resend";
-  const apiKey = process.env.RESEND_API_KEY;
-  const from = process.env.MAGIC_LINK_FROM ?? "Stacker <noreply@example.dev>";
+  const transport = envVar("MAGIC_LINK_TRANSPORT") ?? "resend";
+  const apiKey = envVar("RESEND_API_KEY");
+  const from = envVar("MAGIC_LINK_FROM") ?? "Stacker <noreply@example.dev>";
 
   if (transport === "console") {
     console.info(`\n[magic-link] transport=console — link for ${email}:\n${url}\n`);

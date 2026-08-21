@@ -6,6 +6,7 @@ import { nextCookies } from "better-auth/next-js";
 import { getDb } from "@/lib/db/client";
 import { authAccounts, sessions, users, verifications } from "@/lib/db/schema";
 import { sendMagicLinkEmail } from "@/lib/auth/email";
+import { envVar } from "@/lib/env";
 import { DEFAULT_LOCALE, isLocale } from "@/lib/i18n/config";
 import { ulid } from "@/lib/ids";
 
@@ -24,8 +25,8 @@ function buildAuth() {
 
   return betterAuth({
     appName: "Stacker",
-    secret: process.env.BETTER_AUTH_SECRET,
-    baseURL: process.env.BETTER_AUTH_URL,
+    secret: envVar("BETTER_AUTH_SECRET"),
+    baseURL: envVar("BETTER_AUTH_URL"),
 
     database: drizzleAdapter(db, {
       provider: "sqlite",

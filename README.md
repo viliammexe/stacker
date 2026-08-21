@@ -37,6 +37,8 @@ Two files, and the difference is load-bearing:
 
 A runtime secret placed only in `.env.local` will be `undefined` inside a route handler. Both are gitignored; `.env.example` and `.dev.vars.example` document them.
 
+**Read config through `lib/env.ts`, never `process.env` directly.** The two local commands disagree about where `.dev.vars` ends up: `wrangler dev` shims it into `process.env`, while `next dev` surfaces it only via `getCloudflareContext().env`. Code that reads `process.env` therefore works when previewing the built Worker and silently sees `undefined` under `next dev` — the command you run all day. `envVar()` / `requireEnvVar()` check both.
+
 In production, every secret goes in with `wrangler secret put NAME` — never in `wrangler.jsonc`, which is committed.
 
 ## Provisioning Cloudflare

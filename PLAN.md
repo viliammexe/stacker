@@ -551,6 +551,8 @@ VAPID_PRIVATE_KEY=
 VAPID_SUBJECT=mailto:you@example.dev
 ```
 
+**Server code must read config via `lib/env.ts`, not `process.env`.** `wrangler dev` shims `.dev.vars` into `process.env`; `next dev` does not — there the values exist only on `getCloudflareContext().env`. A `process.env` read passes a Worker preview and then returns `undefined` in everyday development. `envVar()` prefers the Cloudflare context and falls back to `process.env`, so it is correct in both, plus deployed. Bindings (`DB`, `INVOICES`) are objects rather than strings and keep using `getCloudflareContext()` directly.
+
 `MAGIC_LINK_TRANSPORT` exists because an OpenNext bundle reports `NODE_ENV=production` even under `wrangler dev` — so `NODE_ENV` cannot distinguish "local preview" from "deployed", and a dev-only email fallback keyed on it would be both broken locally and unsafe remotely. The flag lives in `.dev.vars`, which is gitignored and never uploaded.
 
 ## 11. i18n plan
@@ -729,6 +731,8 @@ Do these top to bottom. Don't skip.
 | User row | ULID PK, `locale=en`, `timezone=Europe/Bratislava`, `currency_primary=EUR` |
 | EN→SK toggle | `<html lang>` and all nav/page copy switch, persists across navigation |
 | Manifest | localized description, icons served |
+
+The table above was originally run only against `wrangler dev` on the built Worker. It has since been re-run against `next dev` as well, which is what surfaced the `process.env` / `.dev.vars` split now handled by `lib/env.ts`. **Verify both local commands** — they do not share an environment model.
 
 **Still outstanding — needs your Cloudflare account (no credentials in the build environment):**
 

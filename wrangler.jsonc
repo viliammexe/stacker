@@ -1,0 +1,51 @@
+/**
+ * Cloudflare Workers config for the Stacker PWA (OpenNext adapter).
+ *
+ * Secrets NEVER go in this file — use `wrangler secret put <NAME>` for
+ * production and `.dev.vars` locally. See README "Secrets".
+ *
+ * The `database_id` / `bucket_name` values below are placeholders until the
+ * real resources are provisioned; see README "Provisioning Cloudflare".
+ */
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "stacker",
+  "main": ".open-next/worker.js",
+  "compatibility_date": "2025-08-01",
+  // nodejs_compat is required by OpenNext (and by better-auth's crypto usage).
+  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+
+  "assets": {
+    "directory": ".open-next/assets",
+    "binding": "ASSETS"
+  },
+
+  "observability": {
+    "enabled": true
+  },
+
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "stacker-db",
+      "database_id": "REPLACE_WITH_D1_DATABASE_ID",
+      "migrations_dir": "lib/db/migrations"
+    }
+  ],
+
+  "r2_buckets": [
+    {
+      "binding": "INVOICES",
+      "bucket_name": "stacker-invoices"
+    }
+  ],
+
+  "vars": {
+    "NEXT_PUBLIC_APP_NAME": "Stacker"
+  }
+
+  // Cron triggers are added in later phases:
+  //   Phase 2 — "0 */6 * * *"  -> /api/cron/sync-banks
+  //   Phase 3 — "0 * * * *"    -> /api/cron/run-reminders
+  //   Phase 4 — "30 6 * * *"   -> /api/cron/refresh-prices
+}

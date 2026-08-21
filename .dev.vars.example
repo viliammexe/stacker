@@ -1,0 +1,15 @@
+# Copy to `.dev.vars` (gitignored) for local development.
+#
+# `.dev.vars` is how Miniflare injects vars into the Worker runtime during
+# `next dev` — server-side code reads these, not `.env.local`.
+#
+# The minimum needed to log in locally: BETTER_AUTH_SECRET + BETTER_AUTH_URL.
+# MAGIC_LINK_TRANSPORT="console" prints sign-in links to the terminal instead of
+# emailing them, so no Resend account is needed to develop.
+
+BETTER_AUTH_SECRET="dev-only-secret-replace-me-with-openssl-rand-hex-32"
+BETTER_AUTH_URL="http://localhost:3000"
+
+MAGIC_LINK_TRANSPORT="console"
+# RESEND_API_KEY=""
+MAGIC_LINK_FROM="Stacker <noreply@example.dev>"

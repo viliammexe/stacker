@@ -1,0 +1,65 @@
+{
+  "app": {
+    "name": "Stacker",
+    "tagline": "Vedzte, koľko môžete bezpečne minúť."
+  },
+  "nav": {
+    "dashboard": "Prehľad",
+    "transactions": "Transakcie",
+    "bills": "Faktúry",
+    "accounts": "Účty",
+    "settings": "Nastavenia",
+    "signOut": "Odhlásiť sa",
+    "openMenu": "Otvoriť menu",
+    "closeMenu": "Zavrieť menu"
+  },
+  "login": {
+    "title": "Prihlásenie",
+    "subtitle": "Pošleme vám odkaz e-mailom. Žiadne heslo.",
+    "emailLabel": "E-mailová adresa",
+    "emailPlaceholder": "vy@example.com",
+    "submit": "Poslať odkaz",
+    "submitting": "Odosielam…",
+    "sentTitle": "Skontrolujte si e-mail",
+    "sentBody": "Prihlasovací odkaz sme poslali na {email}. Platí 15 minút.",
+    "sentAgain": "Použiť iný e-mail",
+    "errorGeneric": "Odkaz sa nepodarilo odoslať. Skúste to znova.",
+    "errorEmail": "Zadajte platnú e-mailovú adresu."
+  },
+  "verify": {
+    "title": "Prihlasujeme vás…",
+    "body": "Chvíľu strpenia, overujeme váš odkaz.",
+    "errorTitle": "Odkaz nefungoval",
+    "errorBody": "Pravdepodobne vypršal alebo už bol použitý. Vyžiadajte si nový.",
+    "retry": "Späť na prihlásenie"
+  },
+  "dashboard": {
+    "title": "Prehľad",
+    "greeting": "Dobrý deň, {name}",
+    "emptyTitle": "Zatiaľ niet čo predpovedať",
+    "emptyBody": "Pridajte účet a niekoľko pravidelných platieb a tu uvidíte, koľko môžete bezpečne minúť.",
+    "safeToSpend": "Môžete minúť",
+    "totalBalance": "Celkový zostatok",
+    "upcomingBills": "Nadchádzajúce platby",
+    "comingSoon": "Pripravujeme v ďalšej fáze"
+  },
+  "settings": {
+    "title": "Nastavenia",
+    "language": "Jazyk",
+    "languageHint": "Použije sa v celej aplikácii aj v e-mailoch.",
+    "profile": "Profil",
+    "email": "E-mail",
+    "timezone": "Časové pásmo",
+    "currency": "Hlavná mena",
+    "install": "Inštalácia do telefónu",
+    "installIos": "iPhone: ťuknite na Zdieľať a potom „Pridať na plochu“.",
+    "installAndroid": "Android: prehliadač vám ponúkne inštaláciu aplikácie.",
+    "saved": "Uložené"
+  },
+  "common": {
+    "save": "Uložiť",
+    "cancel": "Zrušiť",
+    "loading": "Načítavam…",
+    "error": "Niečo sa pokazilo."
+  }
+}

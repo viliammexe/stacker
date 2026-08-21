@@ -1,0 +1,65 @@
+{
+  "app": {
+    "name": "Stacker",
+    "tagline": "Know what you can safely spend."
+  },
+  "nav": {
+    "dashboard": "Dashboard",
+    "transactions": "Transactions",
+    "bills": "Bills",
+    "accounts": "Accounts",
+    "settings": "Settings",
+    "signOut": "Sign out",
+    "openMenu": "Open menu",
+    "closeMenu": "Close menu"
+  },
+  "login": {
+    "title": "Sign in",
+    "subtitle": "We'll email you a link. No password to remember.",
+    "emailLabel": "Email address",
+    "emailPlaceholder": "you@example.com",
+    "submit": "Send me a link",
+    "submitting": "Sending…",
+    "sentTitle": "Check your inbox",
+    "sentBody": "We sent a sign-in link to {email}. It expires in 15 minutes.",
+    "sentAgain": "Use a different email",
+    "errorGeneric": "Could not send the link. Please try again.",
+    "errorEmail": "Enter a valid email address."
+  },
+  "verify": {
+    "title": "Signing you in…",
+    "body": "One moment while we check your link.",
+    "errorTitle": "That link didn't work",
+    "errorBody": "It may have expired or already been used. Request a new one.",
+    "retry": "Back to sign in"
+  },
+  "dashboard": {
+    "title": "Dashboard",
+    "greeting": "Hello, {name}",
+    "emptyTitle": "Nothing to forecast yet",
+    "emptyBody": "Add an account and a few bills and this page will show what you can safely spend.",
+    "safeToSpend": "Safe to spend",
+    "totalBalance": "Total balance",
+    "upcomingBills": "Upcoming bills",
+    "comingSoon": "Coming in the next phase"
+  },
+  "settings": {
+    "title": "Settings",
+    "language": "Language",
+    "languageHint": "Applies across the app and to emails we send you.",
+    "profile": "Profile",
+    "email": "Email",
+    "timezone": "Time zone",
+    "currency": "Primary currency",
+    "install": "Install on your phone",
+    "installIos": "iPhone: tap Share, then \"Add to Home Screen\".",
+    "installAndroid": "Android: your browser will offer to install the app.",
+    "saved": "Saved"
+  },
+  "common": {
+    "save": "Save",
+    "cancel": "Cancel",
+    "loading": "Loading…",
+    "error": "Something went wrong."
+  }
+}

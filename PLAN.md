@@ -2,7 +2,7 @@
 
 > A single-user (with family-share later) personal finance PWA that tracks expenses and income, forecasts cash flow, ingests invoices via OCR, sends reminders, and helps a beginner track and think about investments — hosted on Cloudflare's free tier.
 
-**Status:** Phase 0 complete (code); deploy step outstanding — see §16.
+**Status:** Phases 0 and 1 complete (code). Deploy step outstanding — see §16.
 **Owner:** You.
 **Living doc:** Update this file as decisions change during the build.
 
@@ -391,7 +391,9 @@ user_settings(
 )
 ```
 
-**Money handling rule:** all monetary amounts in integer cents (`_cents` suffix). Never floats for money. Currency conversion only at display time for reporting, never for storage.
+**Money handling rule:** all monetary amounts in integer cents (`_cents` suffix). Never floats for money. Currency conversion only at display time for reporting, never for storage. Amounts enter the system only through `parseMoneyToCents()`, which parses the digits directly — `tests/unit/money.test.ts` carries the case (`1.005`) where routing through a float rounds the wrong way.
+
+**Date handling rule:** anything the forecast reasons about is a `CalendarDate` (`YYYY-MM-DD`), not a timestamp — see §12.2.
 
 **Deviations recorded in Phase 0:**
 
@@ -744,21 +746,84 @@ The table above was originally run only against `wrangler dev` on the built Work
 
 See README "Provisioning Cloudflare" for the copy-pasteable version.
 
-### Phase 1 — MVP: Cash Flow Forecast (target: ~2 weeks)
+### Phase 1 — MVP: Cash Flow Forecast ✅ (code complete)
 
-- [ ] Schema: `accounts`, `transactions`, `categories`, `rules`, `bills`, `bill_payments`
-- [ ] `lib/db/scoped.ts` — user-scoping helper (§15)
-- [ ] Accounts CRUD (manual only, no bank sync yet)
-- [ ] CSV import — build a mapper UI so user can point at "date column", "amount column", "description column" for whichever bank's CSV they have
-- [ ] Categories: seed default set (bilingual)
-- [ ] Rules engine + default rules seed
-- [ ] Bills CRUD (manual entry)
-- [ ] Forecast engine (`lib/forecast/engine.ts`) with unit tests
-- [ ] Dashboard: SafeToSpendCard, ForecastChart (30-day), UpcomingBillsList
-- [ ] Settings page: buffer amount and forecast horizon
-- [ ] Service worker + offline shell; decide open question §17.1
-- [ ] Playwright e2e: login → import CSV → see forecast
+- [x] Schema: `accounts`, `transactions`, `categories`, `rules`, `bills`, `bill_payments`
+- [x] `lib/db/scoped.ts` — user-scoping helper (§15)
+- [x] Accounts CRUD (manual only, no bank sync yet)
+- [x] CSV import — mapper UI for date / amount / description columns, with a live preview
+- [x] Categories: seed default set (bilingual)
+- [x] Rules engine + default rules seed (51 rules, Slovak merchants)
+- [x] Bills CRUD (manual entry, mark-paid, pause)
+- [x] Forecast engine (`lib/forecast/engine.ts`) with unit tests
+- [x] Dashboard: SafeToSpendCard, ForecastChart (30-day), UpcomingBillsList
+- [x] Settings page: buffer amount and forecast horizon
+- [x] Design system — see "Design" below
+- [ ] Service worker + offline shell; open question §17.1 (deferred to Phase 1.5)
+- [ ] Playwright e2e as a committed spec — the flow is verified by a driven
+      browser run, but not yet checked in as `tests/e2e/mvp-flow.spec.ts`
 - **Done when:** all 8 criteria in §5.2 are met.
+
+**Phase 1 verification** (driven through a real browser against `next dev` on
+local D1, with a generated 3-month Slovak bank CSV — semicolons, `DD.MM.YYYY`,
+comma decimals, a bank preamble):
+
+| §5.2 criterion | Result |
+|---|---|
+| 1. Magic-link sign in | ✅ (Phase 0) |
+| 2. Two manual accounts | ✅ Bežný účet €1,240 + Sporenie €3,500 |
+| 3. Import a 3-month CSV | ✅ 77 rows, 72 auto-categorized (93%) |
+| 4. Five recurring bills | ✅ incl. one quarterly |
+| 5. Safe-to-spend matches a hand calculation | ✅ €4,740.00 − €896.19 − €200.00 = **€3,643.81** |
+| 6. Chart dips on bill due dates | ✅ dips on the 1st/3rd/5th/8th/12th, jumps on payday |
+| 7. Installable PWA | ✅ manifest + icons (offline shell still to come) |
+| 8. Cloudflare cost | ✅ €0 — nothing deployed yet |
+
+Income detection found the salary unaided: "income of about €2,150.00 around
+the 15th each month", from the imported statement alone.
+
+**Deviations and decisions recorded in this phase:**
+
+1. **Per-user categories instead of NULL globals** (§8). The plan sketched
+   `user_id NULL` for a shared default set. Each user now gets their own seeded
+   copies, so categories are editable (rename, recolour, budget) and — more
+   importantly — every owned table has a non-null `user_id`, leaving the §15
+   scoping rule with no exceptions.
+2. **D1 allows only 100 bound parameters per query.** Far below SQLite's own
+   999, and low enough that the 15-row category seed exceeded it on first run.
+   `lib/db/chunk.ts` chunks by parameter budget (`rows × columns`) rather than
+   row count; `tests/unit/chunk.test.ts` guards it.
+3. **`transactions.posted_on` is a `TEXT` calendar date**, not an INTEGER
+   timestamp as §8 sketched. The forecast is a calendar projection (§12.2), and
+   storing an instant would mean converting back through a timezone on every
+   read — the exact operation that slides a bill onto the wrong day.
+4. **A theme toggle was added** (system / light / dark), cookie-driven and
+   resolved server-side so there is no flash. Not in the original plan; it is
+   two files and the palette already had a validated dark mode.
+
+**Design** — the app has a visual language now, documented so later phases stay
+consistent:
+
+- **"Ledger": warm paper and ink, with colour reserved for money.** Most
+  fintech UI is cold grey-blue with red/green on every row; a wall of red on
+  your own spending is stressful and stops carrying meaning. Here the page is
+  paper, text is ink, income wears the accent, ordinary spending stays ink, and
+  red appears only when something is genuinely wrong.
+- **Every colour is validated, not eyeballed.** The accent (`#0a7f66` light /
+  `#28a988` dark) clears the lightness band, chroma floor and 3:1 surface
+  contrast in both modes; all text pairs clear WCAG AA. Dark mode is a selected
+  set of steps for the dark surface, not an inverted light palette.
+- **One typeface, Manrope, including the hero figure** — a serif or display
+  face on a money number reads as decoration. `latin-ext` is required for
+  Slovak diacritics.
+- **Motion is one easing and three durations**, with a real
+  `prefers-reduced-motion` path (the hero figure's tween is skipped outright,
+  not just shortened).
+- **The chart follows the data-viz rules**: single series so no legend, ~10%
+  area wash, 2px line, hairline gridlines, a threshold reference line rather
+  than a second series, and a domain that does not force a zero baseline (it
+  plots a level, not a magnitude). The buffer line is dropped when it sits far
+  from the data, since it would otherwise squash the series into a corner.
 
 ### Phase 2 — Bank sync (target: ~1 week)
 
@@ -812,7 +877,7 @@ See README "Provisioning Cloudflare" for the copy-pasteable version.
 
 ## 17. Open questions (revisit as we go)
 
-1. **Framework for PWA service worker:** `@serwist/next` vs hand-rolled. *Deferred from Phase 0 to Phase 1* — the manifest, icons and install instructions ship without one, and the offline shell only becomes meaningful once the dashboard has data to cache. `@serwist/next@9` declares `next >=14`, so it is a live option.
+1. **Framework for PWA service worker:** `@serwist/next` vs hand-rolled. Deferred again, now to Phase 1.5 — the manifest, icons and install instructions ship without one, and Phase 1's value was in the forecast being correct rather than cached. `@serwist/next@9` declares `next >=14`, so it remains a live option. Do this before Phase 2: offline read-only viewing is an MVP promise (§5.1) and is the last unticked box.
 2. **Market data provider:** Alpha Vantage vs Finnhub. Decide during Phase 4 based on ETF ticker coverage for what you actually hold.
 3. **Family sharing model:** "household" (shared vault) vs "invite to my accounts" (per-account sharing). Decide during Phase 5 after using MVP for a while.
 4. **DPH / tax categorization:** should we tag business-relevant expenses now, or add later if you go freelance/self-employed?

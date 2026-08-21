@@ -1,104 +1,316 @@
 @import "tailwindcss";
 @import "tw-animate-css";
 
-@custom-variant dark (&:is(.dark *));
+@custom-variant dark (&:where(.dark, .dark *));
 
-/*
- * shadcn/ui token set (new-york, neutral base) expressed as CSS variables so
- * `npx shadcn@latest add <component>` drops in without further wiring.
- */
+/* ═══════════════════════════════════════════════════════════════════════════
+ * "Ledger" — Stacker's design language.
+ *
+ * The idea: warm paper and ink, and colour reserved almost entirely for money.
+ * Most fintech UI is cold grey and blue with red/green traffic lights on every
+ * row; a sea of red on your own spending is stressful and stops meaning
+ * anything. Here the page is paper, text is ink, and the accent appears only
+ * where money moves. Red shows up when something is actually wrong.
+ *
+ * Every colour below was validated, not eyeballed: the accent clears the
+ * lightness band, chroma floor and 3:1 surface contrast in both modes, and all
+ * text pairs clear WCAG AA. Dark mode is a selected set of steps for the dark
+ * surface, not an inverted light palette.
+ * ═════════════════════════════════════════════════════════════════════════ */
+
 :root {
-  --radius: 0.625rem;
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.145 0 0);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.145 0 0);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.145 0 0);
-  --primary: oklch(0.205 0 0);
-  --primary-foreground: oklch(0.985 0 0);
-  --secondary: oklch(0.97 0 0);
-  --secondary-foreground: oklch(0.205 0 0);
-  --muted: oklch(0.97 0 0);
-  --muted-foreground: oklch(0.556 0 0);
-  --accent: oklch(0.97 0 0);
-  --accent-foreground: oklch(0.205 0 0);
-  --destructive: oklch(0.577 0.245 27.325);
-  --destructive-foreground: oklch(0.985 0 0);
-  --border: oklch(0.922 0 0);
-  --input: oklch(0.922 0 0);
-  --ring: oklch(0.708 0 0);
-  /* Money semantics: positive cash flow vs. negative / buffer breach. */
-  --positive: oklch(0.63 0.14 155);
-  --negative: oklch(0.6 0.19 25);
+  --radius: 0.75rem;
+
+  /* Surfaces — warm paper */
+  --background: #f7f4ef;          /* page plane */
+  --card: #fffdfa;                /* raised surface / chart surface */
+  --popover: #fffdfa;
+
+  /* Ink */
+  --foreground: #1c1917;          /* 17.2:1 on card */
+  --muted-foreground: #6b625a;    /* 5.9:1  — secondary reading text */
+  --faint-foreground: #7d7469;    /* 4.5:1  — axis ticks, hints */
+
+  /* Accent — the only chromatic voice in the UI. Deep pine-teal. */
+  --primary: #0a7f66;
+  --primary-foreground: #fffdfa;  /* 4.95:1 on accent */
+  --accent-strong: #046b57;       /* 6.4:1 — accent as small text / hover */
+  --accent-wash: #e8f2ee;         /* tinted fill behind accent content */
+
+  --secondary: #efe9e0;
+  --secondary-foreground: #1c1917;
+  --accent: #efe9e0;
+  --accent-foreground: #1c1917;
+  --muted: #f0ebe3;
+
+  /* Structure */
+  --border: #e6ded3;
+  --input: #ded5c8;
+  --ring: #0a7f66;
+
+  /* Money semantics.
+   * Income wears the accent; ordinary spending stays ink — colouring every
+   * expense red is noise. `negative` is for genuine shortfalls only. */
+  --positive: #046b57;
+  --negative: #a8321f;
+
+  /* Status. Fixed steps, never themed; each ships with an icon + label so
+   * colour never carries the meaning alone. */
+  --critical: #d03b3b;
+  --warning: #fab219;
+
+  /* Chart chrome */
+  --grid: #ece5db;
+  --axis: #ded5c8;
+
+  /* Motion. One easing, three durations — consistency reads as craft. */
+  --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
+  --dur-fast: 130ms;
+  --dur-base: 220ms;
+  --dur-slow: 420ms;
 }
 
+/*
+ * Dark tokens are declared twice on purpose. `.dark` is the explicit choice
+ * (settings toggle, written server-side so there is no flash); the media block
+ * covers "system", and `:not(.light)` lets an explicit light choice win over an
+ * OS set to dark. `light-dark()` would collapse these, but it needs Safari
+ * 17.5 and the PWA targets iOS 16.4.
+ */
 .dark {
-  --background: oklch(0.145 0 0);
-  --foreground: oklch(0.985 0 0);
-  --card: oklch(0.205 0 0);
-  --card-foreground: oklch(0.985 0 0);
-  --popover: oklch(0.205 0 0);
-  --popover-foreground: oklch(0.985 0 0);
-  --primary: oklch(0.922 0 0);
-  --primary-foreground: oklch(0.205 0 0);
-  --secondary: oklch(0.269 0 0);
-  --secondary-foreground: oklch(0.985 0 0);
-  --muted: oklch(0.269 0 0);
-  --muted-foreground: oklch(0.708 0 0);
-  --accent: oklch(0.269 0 0);
-  --accent-foreground: oklch(0.985 0 0);
-  --destructive: oklch(0.704 0.191 22.216);
-  --destructive-foreground: oklch(0.985 0 0);
-  --border: oklch(1 0 0 / 12%);
-  --input: oklch(1 0 0 / 18%);
-  --ring: oklch(0.556 0 0);
-  --positive: oklch(0.72 0.15 155);
-  --negative: oklch(0.7 0.19 25);
+  --background: #100f0d;
+  --card: #1a1815;
+  --popover: #1a1815;
+
+  --foreground: #f7f4ef;          /* 16.2:1 on card */
+  --muted-foreground: #b0a79d;    /* 7.5:1 */
+  --faint-foreground: #8a8177;    /* 4.6:1 */
+
+  --primary: #28a988;             /* dark-band step, 6.0:1 on card */
+  --primary-foreground: #100f0d;  /* 6.5:1 on accent */
+  --accent-strong: #3fbf9c;
+  --accent-wash: #16241f;
+
+  --secondary: #262220;
+  --secondary-foreground: #f7f4ef;
+  --accent: #262220;
+  --accent-foreground: #f7f4ef;
+  --muted: #221f1c;
+
+  --border: #2e2926;
+  --input: #3a342f;
+  --ring: #28a988;
+
+  --positive: #3fbf9c;
+  --negative: #f08a70;
+
+  --critical: #e06a6a;            /* 5.4:1 on dark card */
+  --warning: #fab219;
+
+  --grid: #26221f;
+  --axis: #332e2a;
+}
+
+/*
+ * ...and again for "system". The values are duplicated deliberately: a media
+ * query cannot join a selector list, and `light-dark()` — which would collapse
+ * both into one declaration — needs Safari 17.5 while the PWA targets iOS
+ * 16.4. `:not(.light)` lets an explicit light choice beat an OS set to dark.
+ * Keep the two blocks in sync; they are the same palette.
+ */
+@media (prefers-color-scheme: dark) {
+  :root:not(.light):not(.dark) {
+    --background: #100f0d;
+    --card: #1a1815;
+    --popover: #1a1815;
+
+    --foreground: #f7f4ef;
+    --muted-foreground: #b0a79d;
+    --faint-foreground: #8a8177;
+
+    --primary: #28a988;
+    --primary-foreground: #100f0d;
+    --accent-strong: #3fbf9c;
+    --accent-wash: #16241f;
+
+    --secondary: #262220;
+    --secondary-foreground: #f7f4ef;
+    --accent: #262220;
+    --accent-foreground: #f7f4ef;
+    --muted: #221f1c;
+
+    --border: #2e2926;
+    --input: #3a342f;
+    --ring: #28a988;
+
+    --positive: #3fbf9c;
+    --negative: #f08a70;
+
+    --critical: #e06a6a;
+    --warning: #fab219;
+
+    --grid: #26221f;
+    --axis: #332e2a;
+  }
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-card: var(--card);
-  --color-card-foreground: var(--card-foreground);
+  --color-card-foreground: var(--foreground);
   --color-popover: var(--popover);
-  --color-popover-foreground: var(--popover-foreground);
+  --color-popover-foreground: var(--foreground);
   --color-primary: var(--primary);
   --color-primary-foreground: var(--primary-foreground);
   --color-secondary: var(--secondary);
   --color-secondary-foreground: var(--secondary-foreground);
   --color-muted: var(--muted);
   --color-muted-foreground: var(--muted-foreground);
+  --color-faint-foreground: var(--faint-foreground);
   --color-accent: var(--accent);
   --color-accent-foreground: var(--accent-foreground);
-  --color-destructive: var(--destructive);
-  --color-destructive-foreground: var(--destructive-foreground);
+  --color-accent-strong: var(--accent-strong);
+  --color-accent-wash: var(--accent-wash);
+  --color-destructive: var(--critical);
+  --color-destructive-foreground: var(--primary-foreground);
+  --color-critical: var(--critical);
+  --color-warning: var(--warning);
+  --color-positive: var(--positive);
+  --color-negative: var(--negative);
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
-  --color-positive: var(--positive);
-  --color-negative: var(--negative);
-  --radius-sm: calc(var(--radius) - 4px);
-  --radius-md: calc(var(--radius) - 2px);
+  --color-grid: var(--grid);
+  --color-axis: var(--axis);
+
+  --font-sans: var(--font-manrope), ui-sans-serif, system-ui, -apple-system,
+    "Segoe UI", sans-serif;
+
+  --radius-sm: calc(var(--radius) - 6px);
+  --radius-md: calc(var(--radius) - 3px);
   --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) + 4px);
+  --radius-xl: calc(var(--radius) + 6px);
+
+  --ease-soft: var(--ease-out-soft);
 }
 
 @layer base {
   * {
-    @apply border-border outline-ring/50;
+    @apply border-border;
   }
 
   body {
-    @apply bg-background text-foreground;
-    /* Respect the iPhone notch / home indicator once installed as a PWA. */
+    @apply bg-background text-foreground font-sans;
+    /* Slightly tighter tracking than default — Manrope is airy at UI sizes. */
+    letter-spacing: -0.011em;
     padding-top: env(safe-area-inset-top);
-    padding-bottom: env(safe-area-inset-bottom);
+    -webkit-font-smoothing: antialiased;
   }
 
-  /* Money and other tabular figures should not jitter as digits change. */
+  /* Focus: one visible treatment everywhere, keyboard-only. */
+  :focus-visible {
+    @apply ring-ring/55 outline-none ring-[3px];
+    border-radius: var(--radius-md);
+  }
+}
+
+@layer utilities {
+  /* Columns of figures must align; standalone display numbers must not —
+   * tabular-nums makes a hero figure look gappy. */
   .tabular {
     font-variant-numeric: tabular-nums;
+    font-feature-settings: "tnum";
+  }
+
+  /* Paper grain: a barely-there warmth so large empty areas aren't flat.
+   * Two offset radial gradients, no image request. */
+  .paper {
+    background-image:
+      radial-gradient(
+        ellipse 80% 60% at 15% -10%,
+        color-mix(in oklab, var(--primary) 6%, transparent),
+        transparent 60%
+      ),
+      radial-gradient(
+        ellipse 70% 50% at 95% 5%,
+        color-mix(in oklab, var(--warning) 5%, transparent),
+        transparent 55%
+      );
+    background-repeat: no-repeat;
+  }
+
+  /* Numerals that tick over as a value animates. */
+  .numeric-hero {
+    font-variant-numeric: proportional-nums;
+    letter-spacing: -0.035em;
+    line-height: 0.95;
+  }
+}
+
+/* ── Motion ────────────────────────────────────────────────────────────────
+ * Entrances are short and travel a small distance. Anything longer than
+ * ~400ms on a dashboard reads as lag, not polish. */
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes sweep {
+  from {
+    stroke-dashoffset: var(--sweep-length, 1200);
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes settle {
+  from {
+    opacity: 0;
+    transform: scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.animate-rise {
+  animation: rise var(--dur-base) var(--ease-out-soft) both;
+}
+
+.animate-settle {
+  animation: settle var(--dur-base) var(--ease-out-soft) both;
+}
+
+/* Stagger children without a per-item class in the markup. */
+.stagger > * {
+  animation: rise var(--dur-base) var(--ease-out-soft) both;
+}
+.stagger > *:nth-child(1) { animation-delay: 0ms; }
+.stagger > *:nth-child(2) { animation-delay: 45ms; }
+.stagger > *:nth-child(3) { animation-delay: 90ms; }
+.stagger > *:nth-child(4) { animation-delay: 135ms; }
+.stagger > *:nth-child(5) { animation-delay: 180ms; }
+.stagger > *:nth-child(6) { animation-delay: 225ms; }
+.stagger > *:nth-child(n + 7) { animation-delay: 270ms; }
+
+/* Honour the OS setting: no motion, but never hide content that animates in. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
   }
 }

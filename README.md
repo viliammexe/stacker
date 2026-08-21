@@ -4,7 +4,7 @@ A personal finance PWA: tracks money in and out, forecasts daily cash flow, and 
 
 Runs entirely on Cloudflare's free tier. See [PLAN.md](./PLAN.md) for the full product plan and build order; this file is how to run it.
 
-**Status:** Phase 0 (foundation) complete. Auth, i18n and the app shell work end to end; the forecast itself lands in Phase 1.
+**Status:** Phases 0–1 complete. The forecast works end to end: add accounts, import your bank's CSV, add recurring bills, and the dashboard tells you what you can safely spend. Bank sync, invoice OCR and investments are Phases 2–4.
 
 ## Stack
 
@@ -88,6 +88,18 @@ npm run deploy
 **Every query is user-scoped.** Route handlers get the user id from `requireSession()` / `requireUserId()` and filter on it. Phase 1 adds `lib/db/scoped.ts` to make that structural rather than a habit.
 
 **The auth instance is per request.** `getAuth()` and `getDb()` close over the D1 binding, which only exists inside a Cloudflare request context — never hoist either to module scope.
+
+**D1 allows 100 bound parameters per query.** A multi-row insert binds `rows × columns`, so a 15-row insert into an 8-column table already fails — a limit you hit at seed size, not at scale. Batch inserts go through `chunkForInsert()` in `lib/db/chunk.ts`, which chunks by parameter budget so adding a column can't silently push a query over.
+
+**The forecast engine is pure.** `lib/forecast/` takes plain arguments and returns plain data — no database, clock or locale. That is what makes it testable, and the tests are non-negotiable (PLAN.md §12.5).
+
+## Design
+
+The visual language is "Ledger": warm paper and ink, with colour reserved almost entirely for money. Income wears the accent, ordinary spending stays ink, and red appears only when something is actually wrong — a wall of red on your own spending is stressful and stops meaning anything.
+
+Every colour was validated rather than eyeballed: the accent clears the lightness band, chroma floor and 3:1 surface contrast in both modes, and all text pairs clear WCAG AA. Dark mode is a selected set of steps for the dark surface, not an inverted light palette; the two token blocks in `app/globals.css` are duplicated deliberately (a media query can't join a selector list) and must be kept in sync.
+
+Type is one family — Manrope, including the hero figure, since a display or serif face on a money number reads as decoration. The `latin-ext` subset is required for Slovak diacritics. Motion is one easing and three durations, with a real `prefers-reduced-motion` path.
 
 ## Testing
 

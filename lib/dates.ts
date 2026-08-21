@@ -17,7 +17,13 @@ export type CalendarDate = string;
 
 const CALENDAR_DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 
-export function isCalendarDate(value: string): value is CalendarDate {
+/**
+ * Returns a plain boolean rather than a `value is CalendarDate` predicate.
+ * `CalendarDate` is an alias for `string`, so a predicate would narrow the
+ * *false* branch to `never` and break any code that keeps using the string
+ * after a failed check.
+ */
+export function isCalendarDate(value: string): boolean {
   return CALENDAR_DATE_RE.test(value);
 }
 
